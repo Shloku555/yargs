@@ -337,6 +337,20 @@ describe('validation tests', () => {
         });
     });
 
+    it('reports each conflict once when strip-dashed is enabled', () => {
+      const failures = [];
+      yargs(['--foo', '--bar', '--baz-qux'])
+        .parserConfiguration({'strip-dashed': true})
+        .conflicts('foo', ['bar', 'baz-qux'])
+        .fail(message => failures.push(message))
+        .parse();
+
+      expect(failures).to.deep.equal([
+        'Arguments foo and bar are mutually exclusive',
+        'Arguments foo and baz-qux are mutually exclusive',
+      ]);
+    });
+
     it('should not fail if no conflicting arguments are provided', () => {
       yargs(['-b', '-c'])
         .conflicts('f', ['b', 'c'])
